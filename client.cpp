@@ -217,7 +217,7 @@ void Client::parseExposes(const Endpoint &endpoint)
     if (endpoint->exposes().contains("pressure"))
     {
         endpoint->setType("devices.types.sensor.climate");
-        endpoint->properties().insert("pressure", Property(new Properties::Pressure));
+        endpoint->properties().insert("pressure", Property(new Properties::Pressure(endpoint->options().value("pressure").toMap().value("unit").toString())));
     }
 
     if (endpoint->exposes().contains("humidity"))

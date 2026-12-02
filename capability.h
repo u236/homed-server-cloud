@@ -316,7 +316,7 @@ namespace Properties
 
     public:
 
-        Pressure(void) : PropertyObject("devices.properties.float", "pressure", "unit.pressure.mmhg", 0.1333) {}
+        Pressure(const QString &unit) : PropertyObject("devices.properties.float", "pressure", "unit.pressure.mmhg", unit == "mmHg" ? 0 : 0.1333) {}
 
     };
 
