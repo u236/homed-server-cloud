@@ -6,7 +6,7 @@ HTTP::HTTP(QSettings *settings, QObject *parent) : QObject(parent), m_server(new
 {
     connect(m_server, &QTcpServer::newConnection, this, &HTTP::newConnection);
 
-    if (!m_server->listen(QHostAddress::Any, static_cast <quint16> (settings->value("http/port", 8084).toInt())))
+    if (!m_server->listen(QHostAddress(settings->value("http/address", "0.0.0.0").toString()), static_cast <quint16> (settings->value("http/port", 8084).toInt())))
     {
         qWarning() << "HTTP server startup error:" << m_server->errorString();
         return;

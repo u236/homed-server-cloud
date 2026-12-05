@@ -8,7 +8,7 @@ Controller::Controller(QObject *parent) : QObject(parent), m_db(QSqlDatabase::ad
     QByteArray name = m_settings->value("user/name").toByteArray(), password = m_settings->value("user/password").toByteArray(), token = QByteArray::fromHex(m_settings->value("user/token").toByteArray());
     QSqlQuery query(m_db);
 
-    if (!m_server->listen(QHostAddress::Any, static_cast <quint16> (m_settings->value("server/port", 8042).toInt())))
+    if (!m_server->listen(QHostAddress(m_settings->value("server/address", "0.0.0.0").toString()), static_cast <quint16> (m_settings->value("server/port", 8042).toInt())))
     {
         qWarning() << "Cloud server startup error:" << m_server->errorString();
         return;
