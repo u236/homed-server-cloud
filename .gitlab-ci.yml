@@ -1,8 +1,13 @@
+stages:
+- build
+- deploy
+- update
+
 variables:
   NAME: homed-cloud-server
   QT_BUILD: qt-amd64-linux-5.15.4-shared
 
-Build:
+Build Binary:
   stage: build
   script:
   - "docker run --rm -u ${UID}:${UID} -v /opt/qt/${QT_BUILD}:/opt/qt/${QT_BUILD} -v ${PWD}/..:/build -w /build/${NAME} gcc:10.5.0 bash -c \"/opt/qt/${QT_BUILD}/bin/qmake ${NAME}.pro; make -j $(nproc)\""
@@ -10,11 +15,21 @@ Build:
     paths:
     - ${NAME}
 
-Deploy:
+Deploy Docker Image:
   stage: deploy
   script:
-  - mkdir -p ~/.ssh
-  - echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
-  - eval $(ssh-agent -s)
-  - ssh-add <(echo "$SSH_KEY")
-  - scp ${NAME} $SSH_USER@$SSH_HOST:$SSH_PATH
+  - "cp ${NAME} deploy/docker/${NAME}"
+  - "cp -r deploy/share deploy/docker/share"
+  - "docker buildx create --driver-opt network=host --name job_${CI_JOB_ID} --use"
+  - "docker buildx build --platform linux/amd64 --push --tag 127.0.0.1:5000/${NAME}:latest deploy/docker/"
+  - "docker buildx prune -af"
+  - "docker buildx rm"
+
+Update Server Image:
+ stage: update
+ script:
+ - mkdir -p ~/.ssh
+ - echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
+ - eval $(ssh-agent -s)
+ - ssh-add <(echo "$SSH_KEY")
+ - ssh $SSH_USER@$SSH_HOST docker pull docker.u236.org/${NAME}
