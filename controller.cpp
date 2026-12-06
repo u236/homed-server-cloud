@@ -866,8 +866,15 @@ void Controller::dataUpdated(const Device &device)
 
     if (!devices.isEmpty())
     {
+        QByteArray data;
+
         json.insert("payload", QJsonObject {{"user_id", user->name().constData()}, {"devices", devices}});
-        system(QString("curl --http1.1 -m 5 -X POST -H 'Authorization: OAuth %1' -H 'Content-Type: application/json' -d '%2' -s https://dialogs.yandex.net/api/v1/skills/%3/callback/state > /dev/null &").arg(m_skillToken, QJsonDocument(json).toJson(QJsonDocument::Compact).constData(), m_skillId).toUtf8().constData());
+        data = QJsonDocument(json).toJson(QJsonDocument::Compact);
+
+        if (m_debug)
+            qDebug() << user->name() << "state notification:" << data.constData();
+
+        system(QString("curl --http1.1 -m 5 -X POST -H 'Authorization: OAuth %1' -H 'Content-Type: application/json' -d '%2' -s https://dialogs.yandex.net/api/v1/skills/%3/callback/state > /dev/null &").arg(m_skillToken, data.constData(), m_skillId).toUtf8().constData());
         m_eventCount++;
     }
 }
