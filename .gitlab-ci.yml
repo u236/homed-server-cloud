@@ -31,5 +31,6 @@ Update Server Image:
  - mkdir -p ~/.ssh
  - echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
  - eval $(ssh-agent -s)
+ - trap "ssh-agent -k" EXIT
  - ssh-add <(echo "$SSH_KEY")
  - ssh $SSH_USER@$SSH_HOST docker pull docker.u236.org/${NAME}
