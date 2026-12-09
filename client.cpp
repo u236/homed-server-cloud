@@ -390,7 +390,7 @@ void Client::parseData(QByteArray &buffer)
                 QJsonObject item = it->toObject();
                 QString name = item.value("name").toString(), id, key;
 
-                if (name.isEmpty() || item.value("removed").toBool() || !item.value("cloud").toBool(true) || name == "HOMEd Coordinator")
+                if (name.isEmpty() || item.value("removed").toBool() || !item.value("cloud").toBool())
                     continue;
 
                 switch (m_deviceServices.indexOf(type))
