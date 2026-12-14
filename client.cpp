@@ -1,8 +1,6 @@
 #include <netinet/tcp.h>
 #include <QtEndian>
 #include <QCryptographicHash>
-#include <QDateTime>
-#include <QDebug>
 #include "client.h"
 
 Client::Client(QTcpSocket *socket) : QObject(nullptr), m_socket(socket), m_timer(new QTimer(this)), m_aes(new AES128), m_status(Status::Handshake)

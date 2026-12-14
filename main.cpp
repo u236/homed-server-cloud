@@ -1,5 +1,3 @@
-#include <QCoreApplication>
-#include <QDebug>
 #include "controller.h"
 
 int main(int argc, char *argv[])

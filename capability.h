@@ -3,8 +3,6 @@
 
 #include <QJsonArray>
 #include <QJsonObject>
-#include <QSharedPointer>
-#include <QVariant>
 
 class CapabilityObject;
 typedef QSharedPointer <CapabilityObject> Capability;

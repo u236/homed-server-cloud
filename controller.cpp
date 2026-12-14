@@ -1,6 +1,3 @@
-#include <QCryptographicHash>
-#include <QDir>
-#include <QRandomGenerator>
 #include "controller.h"
 
 Controller::Controller(QObject *parent) : QObject(parent), m_db(QSqlDatabase::addDatabase("QSQLITE")), m_settings(new QSettings("/etc/homed/homed-cloud-server.conf", QSettings::IniFormat, this)), m_codeTimer(new QTimer(this)), m_statsTimer(new QTimer(this)), m_server(new QTcpServer(this)), m_http(new HTTP(m_settings, this)), m_aes(new AES128), m_apiCount(0), m_eventCount(0), m_clientCount(0), m_descriptorCount(0), m_single(false)
@@ -115,6 +112,17 @@ void Controller::storeTokens(const User &user)
 {
     QSqlQuery query(m_db);
     query.exec(QString("UPDATE users SET accessToken = '%1', refreshToken = '%2', tokenExpire = %3, timestamp = %4 WHERE name = '%5'").arg(user->accessToken().toHex(), user->refreshToken().toHex()).arg(user->tokenExpire()).arg(QDateTime::currentSecsSinceEpoch()).arg(user->name().constData()));
+}
+
+void Controller::sendRequest(const QString &url, const QByteArray &data, const QMap <QString, QString> &headers)
+{
+    QList <QString> list = {"-m", "5", "-s", "-o", "/dev/null", "-H", "Content-Type: application/json"};
+
+    for (auto it = headers.begin(); it != headers.end(); it++)
+        list.append(QList <QString> {"-H", QString("%1: %2").arg(it.key(), it.value())});
+
+    list.append(QList <QString> {"-d", data, url});
+    QProcess::startDetached("curl", list);
 }
 
 User Controller::findUser(const QByteArray &name)
@@ -310,7 +318,7 @@ void Controller::requestReceived(Request &request)
             if (!message.isEmpty())
             {
                 QJsonObject json = {{"chat_id", id}, {"parse_mode", "Markdown"}, {"text", message}};
-                system(QString("curl --http1.1 -m 5 -X POST -H 'Content-Type: application/json' -d '%1' -s https://%2/bot%3/sendMessage > /dev/null &").arg(QJsonDocument(json).toJson(QJsonDocument::Compact), m_botHost, m_botToken).toUtf8().constData());
+                sendRequest(QString("https://%1/bot%2/sendMessage").arg(m_botHost, m_botToken), QJsonDocument(json).toJson(QJsonDocument::Compact));
             }
         }
 
@@ -809,7 +817,7 @@ void Controller::devicesUpdated(void)
     if (user)
     {
         QJsonObject json = {{"ts", QDateTime::currentSecsSinceEpoch()}, {"payload", QJsonObject {{"user_id", user->name().constData()}}}};
-        system(QString("curl --http1.1 -m 5 -X POST -H 'Authorization: OAuth %1' -H 'Content-Type: application/json' -d '%2' -s https://dialogs.yandex.net/api/v1/skills/%3/callback/discovery > /dev/null &").arg(m_skillToken, QJsonDocument(json).toJson(QJsonDocument::Compact).constData(), m_skillId).toUtf8().constData());
+        sendRequest(QString("https://dialogs.yandex.net/api/v1/skills/%1/callback/discovery").arg(m_skillId.constData()), QJsonDocument(json).toJson(QJsonDocument::Compact), {{"Authorization", QString("OAuth %1").arg(m_skillToken.constData())}});
         m_eventCount++;
     }
 }
@@ -874,7 +882,7 @@ void Controller::dataUpdated(const Device &device)
         if (m_debug)
             qDebug() << user->name() << "state notification:" << data.constData();
 
-        system(QString("curl --http1.1 -m 5 -X POST -H 'Authorization: OAuth %1' -H 'Content-Type: application/json' -d '%2' -s https://dialogs.yandex.net/api/v1/skills/%3/callback/state > /dev/null &").arg(m_skillToken, data.constData(), m_skillId).toUtf8().constData());
+        sendRequest(QString("https://dialogs.yandex.net/api/v1/skills/%1/callback/state").arg(m_skillId.constData()), data, {{"Authorization", QString("OAuth %1").arg(m_skillToken.constData())}});
         m_eventCount++;
     }
 }

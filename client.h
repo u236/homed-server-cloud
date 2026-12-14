@@ -4,13 +4,10 @@
 #define AUTHORIZATION_TIMEOUT   10000
 #define MAX_BUFFER_SIZE         (1024 * 1024)
 
-#include <QJsonArray>
 #include <QJsonDocument>
-#include <QJsonObject>
-#include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
-#include <capability.h>
+#include "capability.h"
 #include "crypto.h"
 
 class EndpointObject;

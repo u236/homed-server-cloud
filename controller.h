@@ -6,9 +6,9 @@
 
 #include <QtSql>
 #include <QTcpServer>
+#include "client.h"
 #include "crypto.h"
 #include "http.h"
-#include "client.h"
 
 class UserObject;
 typedef QSharedPointer <UserObject> User;
@@ -91,7 +91,9 @@ private:
     QMap <QByteArray, User> m_codes;
 
     QByteArray randomData(int length);
+
     void storeTokens(const User &user);
+    void sendRequest(const QString &url, const QByteArray &data, const QMap <QString, QString> &headers = QMap <QString, QString> ());
 
     User findUser(const QByteArray &name);
     User findUser(const QString &header);
