@@ -14,7 +14,7 @@ Client::Client(QTcpSocket *socket) : QObject(nullptr), m_socket(socket), m_timer
     setsockopt(descriptor, SOL_TCP, TCP_USER_TIMEOUT, &timeout, sizeof(timeout));
 
     m_coreServices = {"automation", "cloud", "recorder", "web"};
-    m_deviceServices = {"zigbee", "matter", "modbus"};
+    m_deviceServices = {"zigbee", "matter", "ble", "modbus"};
 
     m_socket->setParent(this);
 
@@ -395,7 +395,8 @@ void Client::parseData(QByteArray &buffer)
                 {
                     case 0:  id = item.value("ieeeAddress").toString(); break;                                                  // zigbee
                     case 1:  id = item.value("nodeId").toString(); break;                                                       // matter
-                    case 2:  id = QString("%1.%2").arg(item.value("portId").toInt()).arg(item.value("slaveId").toInt()); break; // modbus
+                    case 2:  id = item.value("address").toString(); break;                                                      // ble
+                    case 3:  id = QString("%1.%2").arg(item.value("portId").toInt()).arg(item.value("slaveId").toInt()); break; // modbus
                     default: id = item.value("id").toString(); break;
                 }
 
