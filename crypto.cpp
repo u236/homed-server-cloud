@@ -99,6 +99,9 @@ void AES128::cbcDecrypt(QByteArray &buffer)
 {
     quint8 *data = reinterpret_cast <quint8*> (buffer.data()), iv[16], next[16];
 
+    if (buffer.length() % 16)
+        return;
+
     memcpy(iv, m_iv, sizeof(iv));
 
     for (int i = 0; i < buffer.length(); i += 16)
@@ -247,9 +250,9 @@ void AES128::dercyptBlock(Block *block)
 
 DH::DH(void)
 {
-    m_prime = QRandomGenerator::global()->bounded(1, INT_MAX);
-    m_generator = QRandomGenerator::global()->bounded(1, INT_MAX);
-    m_seed = QRandomGenerator::global()->bounded(1, INT_MAX);
+    m_prime = QRandomGenerator::system()->bounded(1, INT_MAX);
+    m_generator = QRandomGenerator::system()->bounded(1, INT_MAX);
+    m_seed = QRandomGenerator::system()->bounded(1, INT_MAX);
 }
 
 quint32 DH::multiply(quint32 a, quint32 b, quint32 m)

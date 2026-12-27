@@ -103,7 +103,7 @@ QByteArray Controller::randomData(int length)
     QByteArray data;
 
     for (int i = 0; i < length; i++)
-        data.append(static_cast <char> (QRandomGenerator::global()->generate()));
+        data.append(static_cast <char> (QRandomGenerator::system()->generate()));
 
     return data;
 }
